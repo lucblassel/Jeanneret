@@ -1,5 +1,3 @@
-{%- import 'macros/bibmacros.html' as refmacros -%}
-
 {% extends "index.html" %} 
 {% block content %}
 
@@ -16,34 +14,13 @@
         <img src="{{ get_url(path=img_url) }}" />
       {% endif %}
     </div>
-    <div class="profile-blurb">{{ section.content | safe }}</div>
+    <div class="profile-blurb">
+      {% set bio_content = section.extra | get(key="bio", default="") %}
+      {% if bio_content != "" %}{{ bio_content | markdown | safe }}{% endif %}
+    </div>
   </div>
 
-  {% if section.extra | get(key="show_highlighted_publications", default=false) %}
-    {% set biblio_path = section.extra | get(key="publications_path", default="") %}
-    {% if biblio_path != "" %}
-      {% set biblio = load_data(path=biblio_path, format="bibtex") %}
-      {% set publis = biblio.bibliographies | sort(attribute="tags.year") | reverse %}
-      {% set_global highlight_publis = [] %}
-      {% for publi in publis %}
-        {% set kws = publi.tags | get(key="keywords", default="") | split(pat=";") %}
-        {% if "highlight" in kws %}
-          {% set_global highlight_publis = highlight_publis | concat(with=publi) %}
-        {% endif %}
-      {% endfor %}
-     
-      {% if highlight_publis | length() > 0 %}
-        <div>
-          <h2>My Latest Work</h2>
-          <ul class="publication-list">
-          {% for entry in highlight_publis %}
-            <li class="publication-item">{{ refmacros::format_ref(entry=entry) | safe }}</li>
-          {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-    {% endif %}
-  {% endif %}
+  {{ section.content | safe }}
 
   {% set n_pages = section.extra | get(key="show_latest_posts", default=0) %} {%
   set section = get_section(path="posts/_index.md") %} {% set n_avail =

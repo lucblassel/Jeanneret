@@ -1,0 +1,20 @@
+{%- import 'macros/bibmacros.html' as refmacros -%}
+
+{% set biblio = load_data(path=bibtex_path, format="bibtex") %}
+{% set publis = biblio.bibliographies | sort(attribute="tags.year") | reverse %}
+
+{# Filter featured entries #}
+{% set_global highlight_publis = [] %}
+{% for publi in publis %}
+  {% if publi.tags | get(key="featured", default="false") | lower() == "true" %}
+    {% set_global highlight_publis = highlight_publis | concat(with=publi) %}
+  {% endif %}
+{% endfor %}
+
+{% if highlight_publis | length() > 0 %}
+  <ul class="publication-list">
+  {% for entry in highlight_publis %}
+    <li class="publication-item">{{ refmacros::format_ref(entry=entry) | safe }}</li>
+  {% endfor %}
+  </ul>
+{% endif %}
