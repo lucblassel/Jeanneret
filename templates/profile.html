@@ -26,7 +26,7 @@
       {% set publis = biblio.bibliographies | sort(attribute="tags.year") | reverse %}
       {% set_global highlight_publis = [] %}
       {% for publi in publis %}
-        {% set kws = publi.tags.keywords | split(pat=";") %}
+        {% set kws = publi.tags | get(key="keywords", default="") | split(pat=";") %}
         {% if "highlight" in kws %}
           {% set_global highlight_publis = highlight_publis | concat(with=publi) %}
         {% endif %}

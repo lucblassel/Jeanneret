@@ -19,6 +19,11 @@ It features:
 - Reference rendering from a BibTex file ([see below](#rendering-bibtex))
 - Standalone pages 
 
+## Customizing the homepage
+- You can control the number of "Latest Posts" to show by setting the `show_latest_posts` variable to an integer value in the frontmatter.
+
+- Similarly you can add a "Latest Work" section to your profile page by specifying `show_highlighted_publications=true` in your frontmatter and specifying the path to the `bibtex` references file you want to use. It will only show entries that have `highlight` in the keywords field of each bibtex entry *(This highlight field must be a set of semicolon separated strings)*.
+
 ## Rendering BibTex 
 The following bibliography is generated from the bibtex file shown below. It represents all the entries that this theme can deal with.  
 
