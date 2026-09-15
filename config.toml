@@ -19,7 +19,11 @@ theme = "github-dark"
 
 [extra]
 links = [
-  {name = "About", url = "about"},
+  {name = "About", url = "about", subsections = [
+    {name = "About Me", url = "about#"},
+    {name = "Publications", url = "about#rendering-bibtex"},
+    {name = "Talks", url = "about#talks"},
+  ]},
   {name = "Posts", url = "posts"},
 ]
 # The name variables define the icon used.

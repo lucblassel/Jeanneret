@@ -212,14 +212,96 @@
   justify-content: center;
   gap: .5rem;
 
-  a,
-  h1,
-  h2 {
+  .site-nav-mainlink {
     margin: 0;
     padding: 0;
+
+    .site-nav-mainlink-header {
+      display: flex;
+      gap: .1rem;
+
+      .site-nav-toggle {
+        border: none;
+        background: none;
+        transform: rotate(-90deg);
+
+        transition: transform 0.2s ease .3s;
+      }
+    }
+
+    a,
+    button,
+    h1,
+    h2 {
+      margin: 0;
+      padding: 0;
+    }
+
+  }
+
+
+  .site-nav-sublinks {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+
+
+    transition:
+      grid-template-rows 0.2s ease .3s,
+      opacity 0.2s ease .3s;
+  }
+
+  .site-nav-sublinks-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow: hidden;
+
+    a {
+      margin-left: .5em;
+    }
+
+  }
+
+  /* Transition on hover for desktop devices with mouse */
+  @media (hover: hover) and (pointer: fine) {
+
+    .site-nav-mainlink:hover .site-nav-sublinks,
+    .site-nav-mainlink:focus-within .site-nav-sublinks {
+      grid-template-rows: 1fr;
+      opacity: 1;
+
+      transition:
+        grid-template-rows 0.2s ease,
+        opacity 0.2s ease;
+
+    }
+
+
+    .site-nav-mainlink:hover .site-nav-toggle,
+    .site-nav-mainlink:focus-within .site-nav-toggle {
+      transform: rotate(0deg);
+
+      transition: transform 0.2s ease;
+    }
+  }
+
+  /* Transition on button click for touch devices */
+  @media (hover: none),
+  (pointer: coarse) {
+    .site-nav-mainlink.is-open .site-nav-sublinks {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+
+    .site-nav-mainlink.is-open .site-nav-toggle {
+      transform: rotate(0deg);
+    }
   }
 
 }
+
 
 // Post lists
 .post-list h1 {
