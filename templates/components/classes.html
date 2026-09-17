@@ -14,7 +14,7 @@
         >{{item["location"]}}</span
       ></span
     >
-    {% if item is containing("links") %}
+    {% if item is containing(pat="links") %}
     <span class="class-slides">
       (<span class="class-links">
         {% for name, url in item["links"] %}
@@ -22,7 +22,7 @@
         {% endfor %} </span
       >)
     </span>
-    {% endif %} {% if item is containing("comment") %}
+    {% endif %} {% if item is containing(pat="comment") %}
     <br /><span class="class-comment">{{ item["comment"] }}</span>
     {% endif %}
   </li>

@@ -20,6 +20,6 @@ Check out my latest posts below, or see the [whole list](@/posts/_index.md)!
 
 ## Some Featured Work 
 <!-- This shortcode shows the entries in the specified bibtex with the `featured = {true}` field -->
-{{ featured_bibtex_entries(bibtex_path="@/about/references.bib") }}
+{{ <featured_bibtex_entries bibtex_path="@/about/references.bib"/> }}
 
 

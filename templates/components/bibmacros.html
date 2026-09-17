@@ -1,0 +1,374 @@
+{# TODO: Fix \ escaping #}
+{%- component bibstrip(in) -%}
+{{- in 
+| replace(from="---",to="—") 
+| replace(from="--", to="-") 
+| replace(from="{",to="") 
+| replace(from="}", to="")  
+| replace(from="\\'e", to="é")
+| replace(from="\\'E", to="É")
+| replace(from="\\`e", to="è")
+| replace(from="\\`E", to="È")
+| replace(from="\\", to="")
+| trim()
+| safe 
+-}}
+{%- endcomponent bibstrip -%}
+
+{#
+component authors
+
+Formats the author list as comma separated
+
+If the "highlight_author" field is set to a number it will format
+the corresponding author in <b></b> tags (0-indexed)
+#}
+{%- component authors(entry) %}
+{%- set highlight = entry.tags | get(key="highlight_author", default=-1) | int %}
+{%- set authors_str = entry.tags | get(key="author", default="") %}
+
+{%- set_global num=0 %}
+{%- set_global parts = [] %}
+
+{# Build list of formated parts #}
+{%- set stripped = <bibstrip in={authors_str}/> -%}
+{%- for author in stripped | replace(from=" and ",to=" AND ") | split(pat=" AND ") -%}
+{%- set author = author | trim() | replace(from=", ", to=" ") -%}
+{%- if num == highlight -%}
+{%- set_global parts = [...parts, "<span class='highlighted-author'>" ~ author ~ "</span>"] -%}
+{%- else -%}
+{%- set_global parts = [...parts, author] -%}
+{%- endif -%}
+{%- set_global num = num + 1 -%}
+{%- endfor -%}
+{# Join list of authors #}
+{{- parts | join(sep=", ") | trim() | trim_end(pat=".") | safe -}}
+{%- endcomponent authors -%}
+
+{#
+component title
+
+Formats the title as a hyperlink if either "url" or "doi" are set. 
+Otherwise it is simply the title text.
+#}
+{%- component title(entry) -%}
+{%- set href = "" -%}
+{%- if entry.tags | get(key="doi", default="") != "" -%}
+{%- set_global href="https://doi.org/" ~ entry.tags.doi -%}
+{%- elif entry.tags | get(key="url" , default="") != "" -%}
+{%- set_global href=entry.tags.url -%}
+{%- endif -%}
+{%- set title = <bibstrip in={entry.tags.title}/> | trim() | safe -%}
+{%- if href != "" -%}
+<a href="{{href}}">{{- title -}}.</a>
+{%- else -%}
+{{- title -}}.
+{%- endif -%}
+{%- endcomponent title -%}
+
+{# 
+@article entry type
+
+required:
+- author
+- title
+- journal
+- year
+
+optional:
+- volume
+- pages
+#}
+{% component article(entry) %}
+{{- <authors entry/> | trim() | safe -}}. {{ <title entry/> | trim() | safe -}} 
+<em> {{ <bibstrip in={entry.tags.journal}/> | safe -}}</em>
+{%- if entry.tags | get(key="volume",default="") != "" -%}
+&nbsp;<b>{{- entry.tags.volume -}}</b>
+{%- endif %},
+{%- if entry.tags | get(key="pages",default="") != "" -%}
+{{- <bibstrip in={entry.tags.pages}/> | trim() -}}&nbsp;
+{%- endif %}
+({{- entry.tags.year -}}).
+{% endcomponent article %}
+
+{# 
+@book entry type
+
+required:
+- author (or editor)
+- title
+- publisher
+- year
+#}
+{%- component book(entry) -%}
+{%- if entry.tags | get(key="author",default="") != "" -%}
+{{- <authors entry /> | trim() | safe -}}.
+{%- else -%}
+{{- <bibstrip in={entry.tags.editor}/> -}}.
+{%- endif %}
+<em>{{- <title entry/> | trim() | safe -}}</em> 
+({{- <bibstrip in={entry.tags.publisher}/> -}}, {{ entry.tags.year -}}).
+{%- endcomponent book -%}
+
+{# 
+@inbook entry type
+
+required:
+- author(or editor)
+- title
+- chapter and/or pages
+- publisher
+- year
+#}
+{% component inbook(entry) %}
+{%- if entry.tags | get(key="author",default="") != "" -%}
+{{- <authors entry/> | trim() | safe -}}.
+{%- else -%}
+{{- <bibstrip in={entry.tags.editor}/> | trim() | safe -}}.
+{%- endif %}
+<em>{{- <title entry/> | trim() | safe -}}</em>
+{%- if entry.tags | get(key="chapter",default="") != "" %}
+chap. {{ <bibstrip in={entry.tags.chapter}/> -}}
+{% endif %}
+{%- if entry.tags | get(key="pages",default="") != "" -%}
+, Pages {{ <bibstrip in={entry.tags.pages}/> | trim() -}}.
+{%- endif %}
+({{- <bibstrip in={entry.tags.publisher}/> | trim() -}}, {{ entry.tags.year -}}).
+{% endcomponent inbook %}
+
+{# 
+@incollection entry type
+
+required:
+- author
+- title
+- booktitle
+- year
+
+optional:
+- publisher
+#}
+{% component incollection(entry) %}
+{{- <authors entry /> | trim() | safe -}}. {{ <title entry/> | trim() | safe() }} In <em>{{- <bibstrip in={entry.tags.booktitle} /> -}}</em> 
+({% if entry.tags | get(key="publisher",default="") != "" %}{{- <bibstrip in={entry.tags.publisher}/> | trim() -}}, {{entry.tags.year -}}
+{% else %}
+{{- entry.tags.year -}}
+{% endif %}).
+{% endcomponent incollection %}
+
+{# 
+@booklet entry type
+
+required:
+- title
+
+optional:
+- author
+- howpublished
+- year
+#}
+{% component booklet(entry) %}
+{%- if entry.tags | get(key="author",default="") != "" %}{{- <authors entry /> | trim() -}}.{%- endif %}
+ {{ <title entry/> | trim() | safe -}}
+{%- if entry.tags | get(key="howpublished",default="") != "" %}
+ {{ <bibstrip in={entry.tags.howpublished}/> | trim()  -}}
+{%- endif %}
+{%- if entry.tags | get(key="year", default="") != "" %}
+({{- entry.tags.year -}}).
+{% endif %}
+{% endcomponent booklet %}
+
+{# 
+@proceedings entry type
+
+required:
+- title
+- publisher
+- year
+#}
+{% component proceedings(entry) %}
+<em>{{- <title entry/> | trim() | safe -}}</em> 
+({{- <bibstrip in={entry.tags.publisher}/> | trim() -}}, {{ entry.tags.year -}}).
+{% endcomponent proceedings %}
+
+{# 
+@inproceedings entry type
+
+required:
+- author
+- title
+- booktitle
+- year
+
+optional:
+- organization
+#}
+{% component inproceedings(entry) %}
+{{- <authors entry /> | trim() | safe -}}. {{ <title entry/> | trim() }}
+In <em>{{- <bibstrip in={entry.tags.booktitle}/> | trim() -}}</em> 
+({% if entry.tags | get(key="organization",default="") != "" %}
+{{- <bibstrip in={entry.tags.organization}/> | trim() -}}, {{ entry.tags.year -}}
+{% else %}
+{{- entry.tags.year -}}
+{% endif %}).
+{% endcomponent inproceedings %}
+
+
+{# 
+generic @XXXthesis entry type
+
+required:
+- author
+- title
+- type
+- school
+- year
+#}
+{% component thesis(entry, type) %}
+{{- <authors entry /> | trim() | safe -}}. {{ <title entry/> | trim() | safe }}
+ {{ type -}}, {{ <bibstrip in={entry.tags.school}/> | trim() | safe }} ({{- entry.tags.year -}}).
+{% endcomponent thesis %}
+
+{#
+@mastersthesis entry
+
+wrapper for @thesis with entry="Master's thesis"
+#}
+{% component mastersthesis(entry) %}
+{{- <thesis entry type="Master's thesis"/> | trim() -}}
+{% endcomponent %}
+
+{#
+@phdthesis entry
+
+wrapper for @thesis with entry="Ph.D. thesis"
+#}
+{% component phdthesis(entry) %}
+{{- <thesis entry type="Ph.D. thesis"/> | trim() -}}
+{% endcomponent %}
+
+{# 
+@manual entry type
+
+required:
+- title
+
+optional:
+- author
+- organization
+- year        
+#}
+{% component manual(entry) %}
+{%- if entry.tags | get(key="author",default="") != "" -%}
+{{- <authors entry /> | trim() | safe -}}.
+{%- endif %}
+<em>{{- <title entry/> | trim() | safe -}}</em>
+{%- set orga = entry.tags | get(key="organization", default="") -%}
+{%- set year = entry.tags | get(key="year", default="") -%}
+{%- set parts = [] -%}
+{%- if orga != "" -%}
+{%- set parts = [...parts, orga] -%}
+{%- endif -%}
+{%- if year != "" -%}
+{%- set parts = [...parts, year] -%}
+{%- endif -%}
+{%- if parts | length() > 0 -%}
+({{- parts | join(sep=", ") | trim() -}})
+{%- endif -%}.
+
+{% endcomponent manual %}
+
+{# 
+@techreport entry type
+
+required:
+- author
+- title
+- institution
+- year
+
+optional:
+- number
+#}
+{% component techreport(entry) %}
+{{- <authors entry /> | trim() | safe -}}. {{ <title entry/> | trim() | safe -}}
+{% if entry.tags | get(key="number", default="") != "" %} {{ entry.tags.number -}}, {% endif %}
+{{- <bibstrip in={entry.tags.institution}/> | trim() }} ({{- entry.tags.year -}}).
+{% endcomponent techreport %}
+
+{# 
+@unpublished entry type
+
+required:
+- author
+- title
+- year
+#}
+{% component unpublished(entry) %}
+{{- <authors entry /> | trim() | safe -}}. {{ <title entry/> | trim() | safe }} ({{- entry.tags.year -}}).
+{% endcomponent unpublished %}
+
+{# 
+@misc entry type
+
+required: 
+- title
+optional:
+- author
+- year
+- archivePrefix or howpublished or eprinttype
+#}
+{% component misc(entry) %} 
+{% if entry.tags | get(key="author",default="") != "" %}{{- <authors entry /> | trim() | safe -}}, {% endif %}
+{{- <title entry/> | trim() | safe -}}
+{%- if entry.tags | get(key="archiveprefix", default="") != "" -%}
+<em>{{ entry.tags.archiveprefix }}</em>
+{%- elif entry.tags | get(key="eprinttype", default="") != "" -%}
+<em>{{ entry.tags.eprinttype }}</em>
+{%- elif entry.tags | get(key="howpublished", default="") != "" -%}
+<em>{{ entry.tags.howpublished }}</em>
+{% endif %}
+{%- if entry.tags | get(key="year",default="") != "" %} ({{- entry.tags.year -}}){% endif %}
+{% endcomponent misc %}
+
+
+{#
+component format_ref
+
+calls the correct component for the given entry type to format the bibtex reference
+
+The @inproceedings and @conference entry types are rendered as @incollection entries
+#}
+{% component format_ref(entry) %}
+  {%- if entry.entry_type == "article" -%}
+    {{- <article entry/> | trim() -}}
+  {%- elif entry.entry_type == "book" -%}
+    {{- <book entry/> | trim() -}}
+  {%- elif entry.entry_type == "inbook" -%}
+    {{- <inbook entry/> | trim() -}}
+  {%- elif entry.entry_type == "booklet" -%}
+    {{- <booklet entry /> | trim() -}}
+  {%- elif entry.entry_type == "incollection" -%}
+    {{- <incollection entry/> | trim() -}}
+  {%- elif entry.entry_type == "proceedings" -%}
+    {{- <proceedings entry /> | trim() -}}
+  {%- elif entry.entry_type == "inproceedings" -%}
+    {{- <inproceedings entry /> | trim() -}}  
+  {%- elif entry.entry_type == "conference" -%}
+    {{- <inproceedings entry /> | trim() -}}
+  {%- elif entry.entry_type == "mastersthesis" -%}
+    {{- <mastersthesis entry /> | trim() -}}  
+  {%- elif entry.entry_type == "phdthesis" -%}
+    {{- <phdthesis entry /> | trim() -}}
+  {%- elif entry.entry_type == "manual" -%}
+    {{- <manual entry /> | trim() -}}
+  {%- elif entry.entry_type == "techreport" -%}
+    {{- <techreport entry /> | trim() -}}
+  {%- elif entry.entry_type == "unpublished" -%}
+    {{- <unpublished entry /> | trim() -}}
+  {%- elif entry.entry_type == "misc" -%}
+    {{- <misc entry /> | trim() -}}
+  {%- else -%}
+    Unknown publication type: <em>{{entry.entry_type}}</em>
+  {% endif %}
+{% endcomponent format_ref %}

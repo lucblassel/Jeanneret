@@ -1,4 +1,5 @@
 
+{% component talks(path) %}
 {% set talks_data = load_data(path=path) | sort(attribute="date") | reverse() %}
 
 <ul class="talk-list">
@@ -6,21 +7,21 @@
   
   <li class="talk-item">
     <span class="talk-title">“{{ item["title"] }}”</span><br>
-    {% if item is containing("date") %}
+    {%- if item is containing(pat="date") -%}
       <span class="talk-date">{{ item["date"] | date(format="%b %d %Y") }}</span>,
-    {% endif %}
+    {%- endif -%}
     <span class="talk-venue">{{ item["venue"] }}</span>
-    {% if item is containing("slides") or item is containing("source") %}
+    {%- if item is containing(pat="slides") or item is containing(pat="source") -%}
       <span class="talk-slides"> (<span class="talk-slides-links">
-          {%- if item is containing("slides") -%}<a href="{{ get_url(path=item["slides"]) }}">slides</a>{%- endif -%}
-          {%- if item is containing("source") -%}<a href="{{ get_url(path=item["source"]) }}">source</a>{%- endif -%}
+          {%- if item is containing(pat="slides") -%}<a href="{{ get_url(path=item["slides"]) }}">slides</a>{%- endif -%}
+          {%- if item is containing(pat="source") -%}<a href="{{ get_url(path=item["source"]) }}">source</a>{%- endif -%}
         </span>)
       </span>
-    {% endif %}
-    {% if item is containing("comment") %}
+    {%- endif -%}
+    {%- if item is containing(pat="comment") -%}
       <br><span class="talk-comment">{{ item["comment"] }}</span>
-    {% endif %}
+    {%- endif -%}
   </li>
   {% endfor %}
 </ul>
-
+{% endcomponent talks %}

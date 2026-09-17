@@ -22,16 +22,16 @@ It features:
 ## Customizing the homepage
 - You can control the number of "Latest Posts" to show by setting the `show_latest_posts` variable to an integer value in the frontmatter.
 
-- Similarly you can add a "Latest Work" section to your profile page by specifying `show_highlighted_publications=true` in your frontmatter and specifying the path to the `bibtex` references file you want to use. It will only show entries that have `highlight` in the keywords field of each bibtex entry *(This highlight field must be a set of semicolon separated strings)*.
+- Similarly you can render a subset of featured publications from any `bibtex` file using the `<featured_bibtex_entries bibtex_path="/path/to/references.bib" />` component anywhere in your markdown. This component renders only the references that have the `featured={true}` field directly in the bibtex entry.
 
 ## Rendering BibTex 
 The following bibliography is generated from the bibtex file shown below. It represents all the entries that this theme can deal with.  
 
-{{ publications(path="/content/about/references.bib", show_preprints=true, show_only_preprints=false, sort_by_year=false) }}
+{{ <publications path="/content/about/references.bib" sort_by_year={false} /> -}}
 
 <br> 
 Bibtex content used to generate this bibliography
-{{ raw_content(path="/content/about/references.bib", language="bibtex") }}
+{{ <raw_content path="/content/about/references.bib" language="bibtex" /> }}
 
 ### Using the BibTex Capabilities
 In practice this is achieved with macros defined in the [`bibmacros.html`](https://github.com/lucblassel/Jeanneret/blob/main/templates/macros/bibmacros.html) file.
@@ -46,5 +46,5 @@ You can also use the `talks(path=/path/to/datafile)` shortcode to render a list 
 Each entry must have a `title`, `date` and a `venue` field. Optionally you can also specify a `slides` field containing either the local path to the slides files or a remote URL. If your slides were build using beamer, you can also add an optional `source` field containing the path or remote link to your source files *(e.g. a repository, or a tarball)*. Finally, you can also specify the optional `comment` field to add any supplementary information. 
 
 
-{{ talks(path="/content/about/talks.json") }}
+{{ <talks path="/content/about/talks.json" /> }}
 

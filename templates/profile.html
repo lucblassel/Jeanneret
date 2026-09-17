@@ -6,9 +6,8 @@
     <div
       class="profile-image {%if section.extra.profile_border %}bordered{% endif %}"
     >
-      {% set img_url = config.extra | get(key="profile_picture",
-      default="/portrait.jpg") %}
-      {% if img_url is starting_with("http") %}
+      {% set img_url = config.extra | get(key="profile_picture", default="/portrait.jpg") %}
+      {% if img_url is starting_with(pat="http") %}
         <img src="{{ img_url }}" />
       {% else %}
         <img src="{{ get_url(path=img_url) }}" />
@@ -29,7 +28,7 @@
   <div>
     <h2>Latest {%if n_pages > 1 %}Posts{% else %}Post{% endif %}:</h2>
     <ul class="post-list">
-      {% for post in section.pages | slice(end=n_pages) %}
+      {% for post in section.pages[-n_pages:] %}
       <li>
         <div class="post-list-item">
           <span

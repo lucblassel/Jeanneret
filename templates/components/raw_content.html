@@ -1,0 +1,13 @@
+{% component raw_content(path: string, language: string = "") %}
+{% set data = load_data(path=path) | escape() %}
+
+
+{% if language != "" %}
+  {% set content = "```" ~ language ~ "\n" ~ data ~ "\n```" %}
+{% else %}
+  {% set content = "```\n" ~ data ~ "\n```" %}
+{% endif %}
+
+{{ content | markdown }}
+
+{% endcomponent raw_content %}

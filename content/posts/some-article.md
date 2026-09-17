@@ -67,11 +67,11 @@ veniat `trackballFile`: iniqui temploque narrare Amathusiacasque `class` currant
 aequor subeunt illam[^note2]:  
 
 
-{% displaymath() %}
+<displaymath>
 $$
 \nabla\times B = \frac{1}{x}\left(q\pi\mathbf{J} + \frac{\partial\mathbf{E}}{\partial t} \right)
 $$
-{% end %}
+</displaymath>
 
 ### Images images images
 
@@ -99,7 +99,7 @@ praesignia post tacitaque in diversi gratia valuisse prodigio. Mater vertit sata
 inter motis, sine auras illuc. Rex quo amplecti longa arma, essem referuntur,
 Bacchiadae *deieci Clymene*, tot trahor equus.
 
-{% displaymath() %}
+<displaymath>
 $$
 \begin{align}
     \frac{1}{x} &=\frac{2}{5} \\
@@ -107,7 +107,7 @@ $$
     x &= 2.5
 \end{align}
 $$
-{% end %}
+</displaymath>
 
 
 [^note1]: This is some footnote

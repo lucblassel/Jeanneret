@@ -1,5 +1,4 @@
-{%- import 'macros/bibmacros.html' as refmacros -%}
-
+{% component featured_bibtex_entries(bibtex_path: string) %}
 {% set biblio = load_data(path=bibtex_path, format="bibtex") %}
 {% set publis = biblio.bibliographies | sort(attribute="tags.year") | reverse %}
 
@@ -7,14 +6,15 @@
 {% set_global highlight_publis = [] %}
 {% for publi in publis %}
   {% if publi.tags | get(key="featured", default="false") | lower() == "true" %}
-    {% set_global highlight_publis = highlight_publis | concat(with=publi) %}
+    {% set_global highlight_publis = [...highlight_publis, publi] %}
   {% endif %}
 {% endfor %}
 
 {% if highlight_publis | length() > 0 %}
   <ul class="publication-list">
   {% for entry in highlight_publis %}
-    <li class="publication-item">{{ refmacros::format_ref(entry=entry) | safe }}</li>
+  <li class="publication-item">{{ <format_ref entry /> | safe }}</li>
   {% endfor %}
   </ul>
 {% endif %}
+{% endcomponent featured_bibtex_entries %}
